@@ -1,0 +1,15 @@
+# Databricks Data Engineer Interview Guide (January 2027 edition)
+# Q79. How do you backfill two years of history with a job?
+# Listing 2 of 2 for this question, as printed in the book.
+# Excerpt of a bundle or workflow file.
+
+# Backfill job: one iteration per date, 4 at a time
+- task_key: backfill_days
+  for_each_task:
+    inputs: "{{tasks.make_date_list.values.dates}}"
+    concurrency: 4
+    task:
+      task_key: run_day
+      run_job_task:
+        job_id: ${resources.jobs.daily_sales.id}
+        job_parameters: { run_date: "{{input}}" }

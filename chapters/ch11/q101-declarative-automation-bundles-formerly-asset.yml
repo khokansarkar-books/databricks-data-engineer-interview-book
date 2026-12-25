@@ -1,0 +1,38 @@
+# Databricks Data Engineer Interview Guide (January 2027 edition)
+# Q101. What are Declarative Automation Bundles (formerly Asset Bundles), and what goes in databricks.yml?
+# Listing 1 of 1 for this question, as printed in the book.
+
+bundle:
+  name: sales_pipelines
+
+include:
+  - resources/*.yml             # split large bundles into files
+
+variables:
+  catalog:
+    description: Target catalog
+    default: dev
+
+resources:
+  jobs:
+    daily_sales:
+      name: daily_sales_${bundle.target}
+      tasks:
+        - task_key: build_gold
+          notebook_task:
+            notebook_path: ./src/build_gold.py
+            base_parameters: { catalog: "${var.catalog}" }
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: Asia/Kolkata
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace: { host: https://dev-workspace.cloud.databricks.com }
+  prod:
+    mode: production
+    workspace: { host: https://prod-workspace.cloud.databricks.com }
+    variables: { catalog: prod }
+    run_as: { service_principal_name: sp-sales-pipelines }

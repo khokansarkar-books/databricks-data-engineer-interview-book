@@ -1,0 +1,23 @@
+# Databricks Data Engineer Interview Guide (January 2027 edition)
+# Q76. Retries, timeouts and notifications: how do you design a job for failure?
+# Listing 1 of 1 for this question, as printed in the book.
+# Excerpt of a bundle file; see ERRATA.md.
+
+tasks:
+  - task_key: load_partner_api
+    max_retries: 3
+    min_retry_interval_millis: 300000      # 5 minutes
+    retry_on_timeout: false
+    timeout_seconds: 3600
+    health:
+      rules:
+        - metric: RUN_DURATION_SECONDS
+          op: GREATER_THAN
+          value: 1800
+email_notifications:
+  on_failure: [data-oncall@company.com]
+  on_duration_warning_threshold_exceeded: [data-oncall@company.com]
+webhook_notifications:
+  on_failure: [{ id: ${var.slack_destination_id} }]
+queue: { enabled: true }
+max_concurrent_runs: 1

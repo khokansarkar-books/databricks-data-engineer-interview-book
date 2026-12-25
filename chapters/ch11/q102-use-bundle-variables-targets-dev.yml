@@ -1,0 +1,30 @@
+# Databricks Data Engineer Interview Guide (January 2027 edition)
+# Q102. How do you use bundle variables and targets for dev, test and prod?
+# Listing 1 of 1 for this question, as printed in the book.
+# Excerpt of a bundle or workflow file.
+
+variables:
+  catalog:       { default: dev }
+  warehouse_id:  { lookup: { warehouse: "Shared Dev Warehouse" } }   # resolved by name
+  alert_email:   { default: data-dev@company.com }
+  workers:       { default: 1 }
+
+targets:
+  dev:
+    mode: development          # names prefixed per user, schedules paused
+    default: true
+  test:
+    workspace: { host: https://test.cloud.databricks.com }
+    variables: { catalog: test, alert_email: data-test@company.com }
+  prod:
+    mode: production           # validates prod-safe settings
+    workspace: { host: https://prod.cloud.databricks.com }
+    variables:
+      catalog: prod
+      warehouse_id: { lookup: { warehouse: "Prod BI Warehouse" } }
+      alert_email: data-oncall@company.com
+      workers: 8
+    run_as: { service_principal_name: sp-sales-pipelines }
+    permissions:
+      - group_name: data-engineers
+        level: CAN_VIEW

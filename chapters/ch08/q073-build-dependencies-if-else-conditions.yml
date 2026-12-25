@@ -1,0 +1,31 @@
+# Databricks Data Engineer Interview Guide (January 2027 edition)
+# Q73. How do you build dependencies, If/else conditions and For each loops?
+# Listing 1 of 1 for this question, as printed in the book.
+# Excerpt of a bundle file; see ERRATA.md.
+
+# Bundle excerpt for the job above
+tasks:
+  - task_key: ingest
+    pipeline_task: { pipeline_id: ${resources.pipelines.orders.id} }
+  - task_key: check_rows
+    depends_on: [{ task_key: ingest }]
+    notebook_task: { notebook_path: ../src/check_rows.py }
+  - task_key: has_rows
+    depends_on: [{ task_key: check_rows }]
+    condition_task:
+      op: GREATER_THAN
+      left: "{{tasks.check_rows.values.row_count}}"
+      right: "0"
+  - task_key: per_region
+    depends_on: [{ task_key: has_rows, outcome: "true" }]
+    for_each_task:
+      inputs: '["IN", "US", "EU"]'
+      concurrency: 3
+      task:
+        task_key: region_report
+        notebook_task:
+          notebook_path: ../src/region_report.py
+          base_parameters: { region: "{{input}}" }
+  - task_key: notify_no_data
+    depends_on: [{ task_key: has_rows, outcome: "false" }]
+    sql_task: { alert: { alert_id: ${var.no_data_alert_id} }, warehouse_id: ${var.warehouse_id} }

@@ -1,0 +1,7 @@
+{
+  "autotermination_minutes": { "type": "range", "maxValue": 30, "defaultValue": 20 },
+  "autoscale.max_workers":   { "type": "range", "maxValue": 10 },
+  "node_type_id":            { "type": "allowlist", "values": ["m6gd.xlarge", "m6gd.2xlarge"] },
+  "aws_attributes.availability": { "type": "fixed", "value": "SPOT_WITH_FALLBACK" },
+  "custom_tags.cost_center": { "type": "unlimited", "isOptional": false }
+}

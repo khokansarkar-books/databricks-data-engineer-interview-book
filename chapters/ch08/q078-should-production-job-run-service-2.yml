@@ -1,0 +1,9 @@
+# Databricks Data Engineer Interview Guide (January 2027 edition)
+# Q78. Why should a production job run as a service principal, and how do you set it up?
+# Listing 2 of 2 for this question, as printed in the book.
+# Excerpt of a bundle or workflow file.
+
+targets:
+  prod:
+    run_as:
+      service_principal_name: "sp-sales-pipelines"

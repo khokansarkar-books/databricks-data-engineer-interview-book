@@ -1,0 +1,37 @@
+# Databricks Data Engineer Interview Guide (January 2027 edition)
+# Q61. How do you parameterise a pipeline and promote it across environments?
+# Listing 1 of 2 for this question, as printed in the book.
+# Excerpt of a bundle or workflow file.
+
+# databricks.yml (excerpt)
+variables:
+  catalog:
+    default: dev
+  landing_path:
+    default: /Volumes/dev/landing/orders
+
+resources:
+  pipelines:
+    orders_pipeline:
+      name: orders_pipeline_${bundle.target}
+      catalog: ${var.catalog}
+      schema: sales
+      serverless: true
+      libraries:
+        - glob:
+            include: src/pipelines/orders/**
+      configuration:
+        landing_path: ${var.landing_path}
+        min_amount: "0"
+
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production
+    variables:
+      catalog: prod
+      landing_path: /Volumes/prod/landing/orders
+    run_as:
+      service_principal_name: sp-data-pipelines

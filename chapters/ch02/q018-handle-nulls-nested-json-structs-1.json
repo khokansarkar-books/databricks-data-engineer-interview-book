@@ -1,0 +1,2 @@
+{"order_id": 101, "customer": {"id": 7, "city": "Pune"},
+ "items": [{"sku": "A1", "qty": 2}, {"sku": "B4", "qty": null}]}

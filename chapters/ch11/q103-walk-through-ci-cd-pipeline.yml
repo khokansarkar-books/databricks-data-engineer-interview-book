@@ -1,0 +1,40 @@
+# Databricks Data Engineer Interview Guide (January 2027 edition)
+# Q103. Walk through a CI/CD pipeline that validates, tests and deploys with the Databricks CLI.
+# Listing 1 of 1 for this question, as printed in the book.
+# Excerpt of a bundle or workflow file.
+
+# .github/workflows/deploy.yml (shortened)
+name: databricks-bundle
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions: { id-token: write, contents: read }     # for OIDC federation
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ vars.TEST_HOST }}
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_CLIENT_ID: ${{ vars.CI_SP_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: pip install -r requirements-dev.txt && pytest tests/unit
+      - run: databricks bundle validate -t test
+      - run: databricks bundle deploy -t test
+      - run: databricks bundle run -t test integration_tests
+  cd:
+    if: github.ref == 'refs/heads/main'
+    needs: ci
+    environment: production                      # manual approval gate
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ vars.PROD_HOST }}
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_CLIENT_ID: ${{ vars.CD_SP_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle deploy -t prod
+      - run: databricks bundle run -t prod smoke_test
