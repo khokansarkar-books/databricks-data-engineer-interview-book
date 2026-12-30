@@ -61,6 +61,10 @@ Some listings are fragments that continue an earlier example. Their first lines 
 
 **Clean-up:** listings that create objects use example names. Drop any catalogs, schemas, tables, volumes, shares or jobs you create when you finish, and remove any grants you added.
 
+## On the website
+
+- [Posts from this book](https://khokansarkar-books.github.io/books/databricks-data-engineer-interview/#posts): short, practical fixes for real problems
+
 ## Also in The Databricks Interview Guide Series
 
 - **Databricks Data Architect Interview Guide**: [Paperback](https://www.amazon.com/dp/B0HTC3R7JG)
